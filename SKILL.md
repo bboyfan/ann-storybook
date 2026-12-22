@@ -60,8 +60,13 @@ description: 製作兒童互動有聲繪本（HTML Web App）。支援自訂或�
 
 以模板檔案 `assets/storybook_template.html`（可透過 `get_skill_resources(name="user:ann-storybook", filenames=["assets/storybook_template.html"])` 讀取）為基礎：
 
-1.  將 `{{STORY_TITLE}}` 替換為繪本書名。
-2.  將 `const PAGES = __PAGES_JSON_PLACEHOLDER__;` 替換為各頁故事物件組成的 JSON 陣列：
+1.  **零外部 CDN 與溫暖繪本介面**：
+    - 模板採用純內嵌 CSS 與系統字型（無 Tailwind CDN 與 Google Fonts），避免手機瀏覽器或預覽環境重載閃爍。
+    - 整體採溫暖紙張感配色（背景 `#F6F1E7`、卡片 `#FFFDF9`、文字 `#362C24`、強調色 `#E28B34`），包含封面頁（「開始看故事」、「自己翻頁」、右上角設定圖示）與內頁（頂部「封面 / 頁數 / 設定」、3:4 大圖搭配左右翻頁熱區與右下角「念故事 / 停一下」、可點擊單句高亮的故事文字卡、底部頁數圓點），不加入技術狀態列、預載進度條或過度裝飾。
+
+2.  **替換佔位符**：
+    - 將 `{{STORY_TITLE}}` 替換為繪本書名。
+    - 將 `const PAGES = __PAGES_JSON_PLACEHOLDER__;` 替換為各頁故事物件組成的 JSON 陣列（`audio` 為選填欄位，供離線預合成音檔使用）：
 
 ```json
 [
@@ -82,6 +87,17 @@ description: 製作兒童互動有聲繪本（HTML Web App）。支援自訂或�
 
 ### 第五步：語音朗讀與交付
 
-  - **Gemini Web Canvas 環境**：保留模板預設 `const apiKey = "";`，由環境自動串接 `gemini-2.5-flash-preview-tts`，透過 `AudioContext` 手勢同步解鎖與單句流水線（Sentence-Level Pipelined TTS）進行溫柔流暢的台灣國語朗讀（預設採用 Leda 柔和甜美聲線）。
-  - **本機端環境**：可由本機 Agent 預先合成台灣自然語音（如 `zh-TW-HsiaoChenNeural`）並以 Base64 填入 `PAGES[i].audio`，實現離線免金鑰秒播。
-  - 介面同時內建家長麥克風錄音、WAV 下載與系統語音（Web Speech API）備援。完成後輸出 `<故事名稱>_手機有聲繪本.html` 並開啟呈現給使用者。
+1.  **純 Gemini 自然人聲（正常說故事語速，無語速調整與 Web Speech API）**：
+    - 保留模板預設 `const apiKey = "";` 與模型 `gemini-2.5-flash-preview-tts`（預設聲線 `Leda`），以正常明快的日常說故事語速朗讀台灣國語，並移除 `window.speechSynthesis` 與語速調整控制。
+    - 內建 WAV（檢查 `RIFF`/`WAVE` 檔頭與 `audio/wav` MIME）、容器音檔（mp3/ogg/webm）與 raw PCM16（預設 24000Hz 封裝 WAV 檔頭）安全解碼，以及使用者點擊手勢內的 `<audio>` 解鎖保護（僅於原本朗讀中才呼叫 `pause()`，避免中斷同一個 tick 的解鎖播放）。
+
+2.  **低延遲防限流與快取架構**：
+    - **1 頁 = 1 次 TTS 請求**：合併整頁 `sentences` 送出，文字高亮依字數比例與音檔總長度推進，點擊句子可直接跳轉對應位置朗讀。
+    - **封面緩衝與單線依序預載**：開啟封面即靜默啟動單線背景預載佇列（每次僅 1 個請求，頁間間隔 `200ms`）；手動跳頁或點擊未快取頁面時插隊至佇列最前端優先抓取。
+    - **動態退避與錯誤處理**：僅遇 HTTP `429 / 503` 時依 `[3000, 6000, 12000]ms`（或 `Retry-After` 標頭）指數退避重試；遇 `400 / 401 / 403 / 404` 則停止背景重試，待使用者於設定彈窗更新 Gemini API Key 關閉後自動重啟預載。
+    - **IndexedDB 持久化快取**：使用 `AnnStorybookAudioV3` 資料庫與版號鍵值（`v3-normal::${selectedVoice}::${pageText}`），重複開啟可秒播。
+
+3.  **音源優先順序與交付**：
+    - 播放優先順序：**爸媽錄音／匯入音檔 > `PAGES[i].audio`（本機預合成離線音檔）> Gemini TTS**。
+    - 設定彈窗提供聲線切換、爸媽錄音／匯入音檔，並於「更多設定」內收合 WAV 下載、清除快取與選填 Gemini API Key。
+    - 完成後輸出 `<故事名稱>_手機有聲繪本.html` 並開啟呈現給使用者。

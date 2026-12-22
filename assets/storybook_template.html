@@ -4,287 +4,894 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>{{STORY_TITLE}}</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap');
-    body {
-      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'PingFang TC', 'Microsoft JhengHei', sans-serif;
-      background: #14110F;
-      color: #EDE4D7;
+    :root {
+      --bg: #F6F1E7;
+      --card: #FFFDF9;
+      --text: #362C24;
+      --muted: #7B6C5F;
+      --accent: #E28B34;
+      --accent-dark: #C97622;
+      --accent-soft: rgba(226, 139, 52, 0.16);
+      --border: #E8DFD1;
+      --surface-soft: #EFE8DC;
+      --danger: #C94A38;
+      --shadow: 0 10px 28px rgba(54, 44, 36, 0.08);
+      --shadow-sm: 0 3px 10px rgba(54, 44, 36, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
       overscroll-behavior-x: none;
+      -webkit-font-smoothing: antialiased;
     }
-    .sentence-item {
-      transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
-      border-radius: 0.75rem;
-      padding: 0.35rem 0.6rem;
-      margin: 0 -0.4rem;
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 12px 12px 28px;
+      user-select: none;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
       cursor: pointer;
+      border: none;
+      background: none;
     }
-    .sentence-active {
-      background: rgba(245, 158, 11, 0.18);
-      color: #FDE68A;
+
+    .hidden {
+      display: none !important;
     }
-    .edge-nav-btn {
-      opacity: 0.55;
-      transition: opacity 0.2s ease, transform 0.15s ease;
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
     }
-    .edge-nav-btn:active {
-      opacity: 0.95;
-      transform: scale(0.92);
+
+    /* Icon & Top Bar Buttons */
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, transform 0.12s ease;
     }
-    .edge-nav-btn:disabled {
+
+    .icon-btn:active {
+      transform: scale(0.95);
+      background: var(--surface-soft);
+    }
+
+    .pill-btn {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+      background: var(--surface-soft);
+    }
+
+    /* Cover View */
+    .cover-view {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-top: 4px;
+    }
+
+    .cover-topbar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .cover-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .cover-art-wrap {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 56vh;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--surface-soft);
+    }
+
+    .cover-art {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .cover-title {
+      margin: 2px 4px 0;
+      font-size: 24px;
+      line-height: 1.35;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .cover-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 2px 2px 4px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 50px;
+      border-radius: 16px;
+      background: var(--accent);
+      color: #FFFDF9;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(226, 139, 52, 0.28);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      height: 46px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.98);
+      background: #E5DAC9;
+    }
+
+    /* Reader View */
+    .reader-view {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reader-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .page-counter {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+    }
+
+    /* 3:4 Illustration Stage */
+    .illustration-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 58vh;
+      border-radius: 24px;
+      overflow: hidden;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .page-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+
+    .edge-nav {
+      position: absolute;
+      top: 0;
+      bottom: 64px;
+      width: 24%;
+      min-width: 56px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      z-index: 10;
+      transition: opacity 0.15s ease;
+    }
+
+    .edge-nav.prev {
+      left: 0;
+      justify-content: flex-start;
+    }
+
+    .edge-nav.next {
+      right: 0;
+      justify-content: flex-end;
+    }
+
+    .edge-nav:disabled {
       opacity: 0;
       pointer-events: none;
     }
+
+    .edge-nav-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: rgba(255, 253, 249, 0.78);
+      color: var(--text);
+      border: 1px solid rgba(54, 44, 36, 0.12);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      line-height: 1;
+      box-shadow: 0 2px 8px rgba(54, 44, 36, 0.14);
+    }
+
+    .edge-nav:active .edge-nav-arrow {
+      transform: scale(0.92);
+      background: rgba(255, 253, 249, 0.95);
+    }
+
+    .read-toggle-btn {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      z-index: 20;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFDF9;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(54, 44, 36, 0.24);
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .read-toggle-btn:active {
+      transform: scale(0.95);
+    }
+
+    .read-toggle-btn.is-playing {
+      background: var(--text);
+      color: #FFFDF9;
+    }
+
+    /* Story Text Card */
+    .story-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .story-sentences {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 19px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+
+    .sentence-item {
+      margin: 0 -8px;
+      padding: 5px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .sentence-item:active {
+      background: var(--surface-soft);
+    }
+
+    .sentence-item.is-active {
+      background: var(--accent-soft);
+      color: #2A1F16;
+    }
+
+    /* Bottom Page Dots */
+    .page-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      padding: 4px 0 6px;
+    }
+
+    .page-dot {
+      width: 8px;
+      height: 8px;
+      padding: 0;
+      border-radius: 999px;
+      background: #D7CCBC;
+      transition: width 0.2s ease, background-color 0.2s ease;
+    }
+
+    .page-dot.is-current {
+      width: 22px;
+      background: var(--accent);
+    }
+
+    /* Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(54, 44, 36, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 380px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 44px rgba(54, 44, 36, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .setting-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setting-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .setting-select,
+    .setting-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .setting-select:focus,
+    .setting-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-small {
+      flex: 1;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .btn-small.accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFDF9;
+    }
+
+    .btn-small.recording {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFDF9;
+    }
+
+    .setting-note {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+
+    .more-settings {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .more-settings summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .more-settings summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .more-settings summary::after {
+      content: "▾";
+      font-size: 13px;
+    }
+
+    .more-settings[open] summary::after {
+      content: "▴";
+    }
+
+    .more-settings-body {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .modal-done-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #FFFDF9;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 20px 16px 36px;
+      }
+      .story-sentences {
+        font-size: 20px;
+      }
+    }
   </style>
 </head>
-<body class="min-h-screen bg-[#14110F] text-[#EDE4D7] flex flex-col items-center justify-start px-2.5 pt-2 pb-16 sm:px-4 sm:py-4 select-none">
+<body>
+  <div class="app-shell">
+    <!-- Cover View (Acts as natural preload buffer) -->
+    <section id="coverView" class="cover-view" aria-label="繪本封面">
+      <div class="cover-topbar">
+        <button id="coverSettingsBtn" type="button" class="icon-btn" aria-label="設定" title="設定">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
 
-  <!-- Portrait Storybook Container: Large Vertical Illustration + Direct Story Text -->
-  <main id="storybookMain" class="w-full max-w-md flex flex-col gap-2.5">
-
-    <!-- Large Vertical 3:4 Illustration Card (Occupies ~55-60% of phone screen) -->
-    <div id="illustrationBox" class="relative w-full aspect-[3/4] max-h-[58vh] sm:max-h-[62vh] rounded-3xl overflow-hidden shadow-2xl border border-[#2E2621] bg-[#1C1714]">
-      <img id="pageImage" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="繪本插圖" class="w-full h-full object-cover block select-none pointer-events-none">
-
-      <!-- Subtle bottom gradient for corner button legibility -->
-      <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 via-black/15 to-transparent pointer-events-none"></div>
-
-      <!-- Top-Left: Minimal Page Badge & Reading Indicator -->
-      <div class="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-none">
-        <span id="pageBadge" class="bg-black/45 backdrop-blur-md text-[#EDE4D7]/90 text-xs font-medium px-2.5 py-1 rounded-full border border-white/10 tabular-nums">
-          1 / 10
-        </span>
-        <div id="readingIndicator" class="hidden bg-black/60 backdrop-blur-md text-amber-300 text-xs font-medium px-2.5 py-1 rounded-full border border-amber-400/30 flex items-center gap-1.5">
-          <span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-          <span id="readingIndicatorText">朗讀中</span>
+      <div class="cover-card">
+        <div class="cover-art-wrap">
+          <img id="coverImage" class="cover-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="{{STORY_TITLE}}">
         </div>
-      </div>
-
-      <!-- Left & Right Edge Tap Zones for One-Handed Page Turning -->
-      <button id="prevPageBtn" type="button" aria-label="上一頁" class="edge-nav-btn absolute inset-y-12 left-0 w-14 z-10 flex items-center justify-start pl-2 focus:outline-none">
-        <span class="w-7 h-7 rounded-full bg-black/35 backdrop-blur-sm border border-white/15 text-white/85 flex items-center justify-center text-sm">‹</span>
-      </button>
-      <button id="nextPageBtn" type="button" aria-label="下一頁" class="edge-nav-btn absolute inset-y-12 right-0 w-14 z-10 flex items-center justify-end pr-2 focus:outline-none">
-        <span class="w-7 h-7 rounded-full bg-black/35 backdrop-blur-sm border border-white/15 text-white/85 flex items-center justify-center text-sm">›</span>
-      </button>
-
-      <!-- Bottom-Right Floating Audio Controls (Unobtrusive & away from bottom-center system bar) -->
-      <div class="absolute bottom-3 right-3 z-20 flex items-center gap-2">
-        <button id="voiceInfoBtn" type="button" class="w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 active:scale-95 backdrop-blur-md text-[#EDE4D7] border border-white/15 flex items-center justify-center text-sm shadow-lg transition" title="語音與錄音設定">
-          🎙️
-        </button>
-        <button id="playToggleBtn" type="button" class="bg-amber-400/95 hover:bg-amber-300 active:scale-95 text-[#1C1714] font-bold text-xs px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition backdrop-blur-md">
-          <span id="playToggleIcon">🔊</span>
-          <span id="playToggleLabel">念故事</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Clean Story Text Card (Directly below image, comfortable reading size) -->
-    <section id="storyTextCard" class="bg-[#1F1A16] rounded-3xl px-5 py-4 border border-[#2E2621] shadow-inner">
-      <h2 id="pageTitle" class="sr-only"></h2>
-      <div id="storySentences" class="text-[18px] sm:text-[20px] leading-[1.75] text-[#EDE4D7] space-y-2.5 font-normal"></div>
-      <div class="mt-2.5 pt-2 border-t border-[#2E2621]/60 flex items-center justify-between text-[11px] text-[#9E9183]">
-        <span id="statusHint">左右滑動翻頁・點文字可單句朗讀</span>
-        <span id="cacheDot" class="text-[#9E9183]"></span>
+        <h1 class="cover-title">{{STORY_TITLE}}</h1>
+        <div class="cover-actions">
+          <button id="startStoryBtn" type="button" class="btn-primary">開始看故事</button>
+          <button id="selfReadBtn" type="button" class="btn-secondary">自己翻頁</button>
+        </div>
       </div>
     </section>
 
-    <!-- Hidden native HTML5 Audio element -->
-    <audio id="geminiAudioPlayer" preload="auto" playsinline class="hidden"></audio>
-  </main>
+    <!-- Inner Page Reader View -->
+    <main id="readerView" class="reader-view hidden" aria-label="繪本內頁">
+      <header class="reader-topbar">
+        <button id="backToCoverBtn" type="button" class="pill-btn">封面</button>
+        <div id="pageCounter" class="page-counter">1 / 10</div>
+        <button id="readerSettingsBtn" type="button" class="icon-btn" aria-label="設定" title="設定">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </header>
 
-  <!-- Streamlined Taiwan Voice & Parent Recording Modal -->
-  <div id="voiceModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-[#1F1A16] border border-[#382E28] rounded-3xl max-w-sm w-full p-5 shadow-2xl space-y-4 my-4 text-[#EDE4D7]">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-amber-200">🎙️ 故事語音與爸媽錄音</h3>
-        <button id="closeVoiceModalBtn" type="button" class="text-[#9E9183] hover:text-white text-lg font-bold px-2">✕</button>
+      <div id="illustrationStage" class="illustration-stage">
+        <img id="pageImage" class="page-image" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="繪本插圖">
+
+        <button id="prevPageBtn" type="button" class="edge-nav prev" aria-label="上一頁">
+          <span class="edge-nav-arrow">‹</span>
+        </button>
+        <button id="nextPageBtn" type="button" class="edge-nav next" aria-label="下一頁">
+          <span class="edge-nav-arrow">›</span>
+        </button>
+
+        <button id="playToggleBtn" type="button" class="read-toggle-btn">
+          <span id="playToggleLabel">念故事</span>
+        </button>
       </div>
 
-      <div class="space-y-3.5 text-sm leading-relaxed">
-        <!-- AI Voice Selection -->
-        <div class="bg-[#29221D] rounded-2xl p-3.5 border border-[#382E28] space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label for="geminiVoiceSelect" class="font-semibold text-amber-200 text-xs sm:text-sm">✨ AI 說故事聲線：</label>
-            <select id="geminiVoiceSelect" class="bg-[#181411] text-amber-200 text-xs sm:text-sm rounded-xl px-2.5 py-1.5 border border-[#473B33] focus:outline-none">
-              <option value="Leda" selected>Leda（柔和甜美姊姊・預設）</option>
-              <option value="Kore">Kore（溫暖大姊姊）</option>
-              <option value="Aoede">Aoede（親切故事媽媽）</option>
-              <option value="Zephyr">Zephyr（清澈安定女聲）</option>
-              <option value="Puck">Puck（活潑故事哥哥）</option>
-            </select>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <label for="engineSelect" class="text-xs text-[#B5A899]">朗讀模式：</label>
-            <select id="engineSelect" class="bg-[#181411] text-[#EDE4D7] text-xs rounded-xl px-2.5 py-1.5 border border-[#473B33] focus:outline-none">
-              <option value="gemini-tts">✨ Gemini AI 自然台灣語音</option>
-              <option value="parent-record">❤️ 優先播放爸媽錄音</option>
-              <option value="web-speech">📱 手機內建語音（離線）</option>
-            </select>
-          </div>
-        </div>
+      <section class="story-card">
+        <h2 id="pageTitle" class="sr-only"></h2>
+        <div id="storySentences" class="story-sentences"></div>
+      </section>
 
-        <!-- Parent Recording Section -->
-        <div class="bg-[#29221D] rounded-2xl p-3.5 border border-[#382E28] space-y-2">
-          <p class="font-semibold text-amber-200 text-xs sm:text-sm">❤️ 為「第 <span id="recordPageNumLabel">1</span> 頁」錄下爸媽聲音：</p>
-          <div class="flex gap-2">
-            <button id="recordBtn" type="button" class="flex-1 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2 px-3 rounded-xl transition">
-              ⏺️ 開始錄音
-            </button>
-            <label class="flex-1 bg-[#382E28] hover:bg-[#473B33] text-[#EDE4D7] text-xs font-semibold py-2 px-3 rounded-xl text-center cursor-pointer transition">
-              📂 匯入音檔
-              <input id="uploadAudioInput" type="file" accept="audio/*" class="hidden">
-            </label>
-          </div>
-          <p id="recordStatusText" class="text-[11px] text-emerald-300/90">錄音或匯入後，本頁會自動優先播放您的聲音。</p>
-        </div>
+      <nav id="pageDots" class="page-dots" aria-label="頁數導覽"></nav>
+    </main>
 
-        <!-- Collapsible Advanced Settings (API Key, WAV Download, Fallback Voice) -->
-        <details class="bg-[#241E1A] rounded-2xl px-3.5 py-2.5 border border-[#332A24] text-xs text-[#B5A899]">
-          <summary class="cursor-pointer font-medium text-[#D1C5B7] select-none">進階選項（下載音檔 / 備援設定）</summary>
-          <div class="mt-3 space-y-3 pt-2 border-t border-[#332A24]">
-            <div class="flex items-center justify-between">
-              <span>下載本頁 AI 語音檔：</span>
-              <button id="downloadWavBtn" type="button" class="bg-[#382E28] hover:bg-[#473B33] text-amber-200 font-semibold px-2.5 py-1 rounded-lg border border-[#4D3F37]">
-                ⬇️ 下載 .wav
-              </button>
-            </div>
-            <div>
-              <label for="customApiKeyInput" class="block mb-1">選填 Gemini API Key（Canvas 內免填）：</label>
-              <input id="customApiKeyInput" type="password" placeholder="預設自動帶入憑證" class="w-full bg-[#181411] text-[#EDE4D7] text-xs rounded-lg px-2.5 py-1.5 border border-[#382E28] focus:outline-none">
-            </div>
-            <div>
-              <label for="voiceSelect" class="block mb-1">離線備援系統聲線（zh-TW）：</label>
-              <select id="voiceSelect" class="w-full bg-[#181411] text-[#EDE4D7] text-xs rounded-lg px-2.5 py-1.5 border border-[#382E28] focus:outline-none">
-                <option value="auto-tw">自動鎖定台灣國語 (zh-TW)</option>
-              </select>
-              <p id="detectedVoiceNote" class="text-[11px] text-emerald-300/80 mt-1"></p>
-            </div>
-          </div>
-        </details>
+    <audio id="storyAudioPlayer" preload="auto" playsinline class="hidden"></audio>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle" class="modal-title">故事設定</h2>
+        <button id="closeSettingsBtn" type="button" class="modal-close" aria-label="關閉">✕</button>
       </div>
 
-      <div class="flex gap-2 pt-1">
-        <button id="testVoiceBtn" type="button" class="flex-1 bg-amber-400 hover:bg-amber-300 text-[#1C1714] font-bold py-2.5 px-4 rounded-xl text-sm transition">
-          🔊 試聽聲音
-        </button>
-        <button id="confirmVoiceModalBtn" type="button" class="bg-[#2E2621] hover:bg-[#382E28] text-[#EDE4D7] font-semibold py-2.5 px-5 rounded-xl border border-[#473B33] text-sm transition">
-          完成
-        </button>
+      <!-- Voice Selection -->
+      <div class="setting-block">
+        <label for="voiceSelect" class="setting-label">說故事聲線</label>
+        <select id="voiceSelect" class="setting-select">
+          <option value="Leda" selected>Leda（溫柔姊姊・預設）</option>
+          <option value="Kore">Kore（溫暖大姊姊）</option>
+          <option value="Aoede">Aoede（親切故事媽媽）</option>
+          <option value="Zephyr">Zephyr（清澈柔和女聲）</option>
+          <option value="Puck">Puck（活潑故事哥哥）</option>
+        </select>
+      </div>
+
+      <!-- Parent Recording / Audio Import -->
+      <div class="setting-block">
+        <div class="setting-label">爸媽錄音／匯入音檔（第 <span id="recordPageLabel">1</span> 頁）</div>
+        <div class="btn-row">
+          <button id="recordBtn" type="button" class="btn-small accent">開始錄音</button>
+          <label class="btn-small">
+            匯入音檔
+            <input id="uploadAudioInput" type="file" accept="audio/*" class="hidden">
+          </label>
+        </div>
+        <div class="btn-row">
+          <button id="clearParentAudioBtn" type="button" class="btn-small hidden">移除本頁錄音</button>
+        </div>
+        <p id="recordStatusText" class="setting-note">錄音或匯入後，本頁會優先播放爸媽的聲音。</p>
+      </div>
+
+      <!-- More Settings -->
+      <details class="more-settings">
+        <summary>更多設定</summary>
+        <div class="more-settings-body">
+          <div class="btn-row">
+            <button id="downloadWavBtn" type="button" class="btn-small">下載本頁 WAV</button>
+            <button id="clearCacheBtn" type="button" class="btn-small">清除快取</button>
+          </div>
+          <div>
+            <label for="customApiKeyInput" class="setting-label" style="display:block; margin-bottom:6px;">選填 Gemini API Key</label>
+            <input id="customApiKeyInput" type="password" class="setting-input" placeholder="預設環境自動帶入，可留空">
+          </div>
+        </div>
+      </details>
+
+      <div class="modal-footer">
+        <button id="doneSettingsBtn" type="button" class="modal-done-btn">完成</button>
       </div>
     </div>
   </div>
 
   <script>
-    // In Gemini Canvas runtime, keeping apiKey = "" allows Canvas to inject credentials automatically
     const apiKey = "";
+    const TTS_MODEL = "gemini-2.5-flash-preview-tts";
+    const SEQUENTIAL_GAP_MS = 200;
+    const BACKOFF_MS = [3000, 6000, 12000];
+    const IDB_NAME = "AnnStorybookAudioV3";
+    const IDB_STORE = "audioCache";
+    const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
-    // Replace __PAGES_JSON_PLACEHOLDER__ with the generated array of 9-13 page objects:
-    // [{ pageNum: 1, badge: "1 / 10", title: "...", img: "data:image/jpeg;base64,...", sentences: ["...", "..."] }, ...]
     const PAGES = __PAGES_JSON_PLACEHOLDER__;
 
-    // State
+    // App State
+    let currentView = "cover"; // "cover" | "reader"
     let currentPageIndex = 0;
     let currentSentenceIndex = -1;
     let isReading = false;
-    let isGeneratingAudio = false;
-    let isAutoBedtime = true;
-    let selectedEngine = "gemini-tts"; // 'gemini-tts' | 'parent-record' | 'web-speech'
-    let selectedGeminiVoice = "Leda";
-    let selectedVoiceURI = "auto-tw";
-    let availableVoices = [];
-    let bestTaiwanVoice = null;
-    let keepAliveInterval = null;
-    let nextSentenceTimeout = null;
+    let isAutoAdvance = true;
+    let selectedVoice = "Leda";
     let readSessionId = 0;
-    let preloadQueueToken = 0;
+    let autoTurnTimer = null;
+    let audioUnlocked = false;
 
-    // Sentence-level Caches & In-flight request deduplication (reduces initial wait to ~2 seconds!)
-    const geminiPcmCache = {};   // key: `${pageIdx}_${sIdx}_${voiceName}` -> { base64Data, sampleRate, wavBlobUrl }
-    const inflightRequests = {}; // key -> Promise
-    const parentAudioCache = {}; // pageIndex -> blobURL
+    // Audio & Queue State
+    const memoryAudioUrlCache = new Map(); // cacheKey -> { blobUrl, blob, mimeType }
+    const parentAudioCache = new Map();    // pageIndex -> blobUrl
+    const pageWaiters = new Map();         // cacheKey -> Array<{ resolve, reject }>
+    const priorityQueue = [];              // pageIndex queue (front = highest priority)
+    let isQueueRunning = false;
+    let queueGeneration = 0;
+    let fatalAuthStopped = false;
+    let lastModalApiKey = "";
+
+    // Recording State
     let mediaRecorder = null;
     let recordedChunks = [];
     let isRecordingNow = false;
 
-    window._activeBedtimeUtterance = null;
-    window._bedtimeAudioCtx = null;
-    window._activeAudioSource = null;
-    window._htmlAudioUnlocked = false;
-
-    // DOM Elements
-    const storybookMain = document.getElementById("storybookMain");
-    const pageBadge = document.getElementById("pageBadge");
+    // DOM References
+    const coverView = document.getElementById("coverView");
+    const readerView = document.getElementById("readerView");
+    const coverImage = document.getElementById("coverImage");
+    const startStoryBtn = document.getElementById("startStoryBtn");
+    const selfReadBtn = document.getElementById("selfReadBtn");
+    const coverSettingsBtn = document.getElementById("coverSettingsBtn");
+    const readerSettingsBtn = document.getElementById("readerSettingsBtn");
+    const backToCoverBtn = document.getElementById("backToCoverBtn");
+    const pageCounter = document.getElementById("pageCounter");
+    const illustrationStage = document.getElementById("illustrationStage");
     const pageImage = document.getElementById("pageImage");
     const pageTitle = document.getElementById("pageTitle");
     const storySentences = document.getElementById("storySentences");
-    const statusHint = document.getElementById("statusHint");
-    const cacheDot = document.getElementById("cacheDot");
-    const readingIndicator = document.getElementById("readingIndicator");
-    const readingIndicatorText = document.getElementById("readingIndicatorText");
-    const playToggleBtn = document.getElementById("playToggleBtn");
-    const playToggleIcon = document.getElementById("playToggleIcon");
-    const playToggleLabel = document.getElementById("playToggleLabel");
+    const pageDots = document.getElementById("pageDots");
     const prevPageBtn = document.getElementById("prevPageBtn");
     const nextPageBtn = document.getElementById("nextPageBtn");
-    const voiceInfoBtn = document.getElementById("voiceInfoBtn");
-    const voiceModal = document.getElementById("voiceModal");
-    const closeVoiceModalBtn = document.getElementById("closeVoiceModalBtn");
-    const confirmVoiceModalBtn = document.getElementById("confirmVoiceModalBtn");
-    const engineSelect = document.getElementById("engineSelect");
-    const geminiVoiceSelect = document.getElementById("geminiVoiceSelect");
-    const customApiKeyInput = document.getElementById("customApiKeyInput");
-    const downloadWavBtn = document.getElementById("downloadWavBtn");
-    const recordPageNumLabel = document.getElementById("recordPageNumLabel");
+    const playToggleBtn = document.getElementById("playToggleBtn");
+    const playToggleLabel = document.getElementById("playToggleLabel");
+    const storyAudioPlayer = document.getElementById("storyAudioPlayer");
+
+    const settingsModal = document.getElementById("settingsModal");
+    const closeSettingsBtn = document.getElementById("closeSettingsBtn");
+    const doneSettingsBtn = document.getElementById("doneSettingsBtn");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const recordPageLabel = document.getElementById("recordPageLabel");
     const recordBtn = document.getElementById("recordBtn");
     const uploadAudioInput = document.getElementById("uploadAudioInput");
+    const clearParentAudioBtn = document.getElementById("clearParentAudioBtn");
     const recordStatusText = document.getElementById("recordStatusText");
-    const voiceSelect = document.getElementById("voiceSelect");
-    const detectedVoiceNote = document.getElementById("detectedVoiceNote");
-    const testVoiceBtn = document.getElementById("testVoiceBtn");
-    const geminiAudioPlayer = document.getElementById("geminiAudioPlayer");
+    const downloadWavBtn = document.getElementById("downloadWavBtn");
+    const clearCacheBtn = document.getElementById("clearCacheBtn");
+    const customApiKeyInput = document.getElementById("customApiKeyInput");
 
-    // Unlock Web Audio API & HTML5 Audio synchronously inside the user's tap gesture
-    function unlockAudioOnUserGesture() {
+    // Safe localStorage helpers
+    function readPref(key, fallback) {
       try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (AC) {
-          if (!window._bedtimeAudioCtx) {
-            window._bedtimeAudioCtx = new AC();
-          }
-          if (window._bedtimeAudioCtx.state === "suspended") {
-            window._bedtimeAudioCtx.resume().catch(() => {});
-          }
-          const silentBuf = window._bedtimeAudioCtx.createBuffer(1, 1, 22050);
-          const silentSrc = window._bedtimeAudioCtx.createBufferSource();
-          silentSrc.buffer = silentBuf;
-          silentSrc.connect(window._bedtimeAudioCtx.destination);
-          silentSrc.start(0);
-        }
-      } catch (e) {}
-
-      if (!window._htmlAudioUnlocked && geminiAudioPlayer) {
-        try {
-          geminiAudioPlayer.src = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-          const p = geminiAudioPlayer.play();
-          if (p && typeof p.then === "function") {
-            p.then(() => {
-              geminiAudioPlayer.pause();
-              geminiAudioPlayer.currentTime = 0;
-              window._htmlAudioUnlocked = true;
-            }).catch(() => {});
-          }
-        } catch (e) {}
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return fallback;
       }
     }
 
-    // Convert raw PCM16 binary string to WAV Blob URL
-    function pcm16BinaryToWavBlobUrl(binaryString, sampleRate = 24000, numChannels = 1) {
-      const dataSize = binaryString.length;
-      const buffer = new ArrayBuffer(44 + dataSize);
+    function writePref(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {}
+    }
+
+    // Load saved preferences
+    selectedVoice = readPref("ann_storybook_voice", "Leda") || "Leda";
+    if (voiceSelect && Array.from(voiceSelect.options).some(o => o.value === selectedVoice)) {
+      voiceSelect.value = selectedVoice;
+    } else {
+      selectedVoice = "Leda";
+    }
+    const savedKey = readPref("ann_storybook_apikey", "");
+    if (savedKey && customApiKeyInput) {
+      customApiKeyInput.value = savedKey;
+    }
+
+    function getActiveApiKey() {
+      const custom = customApiKeyInput ? customApiKeyInput.value.trim() : "";
+      return custom || apiKey;
+    }
+
+    function getPageRawText(pageIdx) {
+      const page = PAGES[pageIdx];
+      if (!page || !Array.isArray(page.sentences)) return "";
+      return page.sentences.map(s => String(s || "").trim()).filter(Boolean).join(" ");
+    }
+
+    function getCacheKey(pageIdx, voice = selectedVoice) {
+      const pageText = getPageRawText(pageIdx);
+      return `v3-normal::${voice}::${pageText}`;
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // Gesture unlock: play tiny silent WAV inside user tap without interfering with active playback
+    function unlockAudioOnUserGesture() {
+      if (audioUnlocked || !storyAudioPlayer) return;
+      try {
+        storyAudioPlayer.src = SILENT_WAV_DATA_URI;
+        const p = storyAudioPlayer.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            audioUnlocked = true;
+            if (!isReading) {
+              storyAudioPlayer.pause();
+              storyAudioPlayer.currentTime = 0;
+            }
+          }).catch(() => {});
+        } else {
+          audioUnlocked = true;
+        }
+      } catch (e) {}
+    }
+
+    // Safe audio decoding: WAV header check, container audio check, or raw PCM16 -> WAV wrap
+    function base64ToUint8Array(base64Str) {
+      const cleaned = base64Str.replace(/\s+/g, "");
+      const binary = window.atob(cleaned);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function isWavBytes(bytes) {
+      return (
+        bytes.length >= 12 &&
+        bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && // RIFF
+        bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45   // WAVE
+      );
+    }
+
+    function detectContainerMime(bytes, mimeType) {
+      const lower = (mimeType || "").toLowerCase();
+      if (lower.includes("audio/mpeg") || lower.includes("audio/mp3")) return "audio/mpeg";
+      if (lower.includes("audio/ogg")) return "audio/ogg";
+      if (lower.includes("audio/webm")) return "audio/webm";
+      if (lower.includes("audio/mp4") || lower.includes("audio/aac")) return "audio/mp4";
+
+      // Magic byte checks
+      if (bytes.length >= 3 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) return "audio/mpeg"; // ID3
+      if (bytes.length >= 2 && bytes[0] === 0xFF && (bytes[1] & 0xE0) === 0xE0) return "audio/mpeg"; // MP3 frame sync
+      if (bytes.length >= 4 && bytes[0] === 0x4F && bytes[1] === 0x67 && bytes[2] === 0x67 && bytes[3] === 0x53) return "audio/ogg"; // OggS
+      if (bytes.length >= 4 && bytes[0] === 0x1A && bytes[1] === 0x45 && bytes[2] === 0xDF && bytes[3] === 0xA3) return "audio/webm"; // EBML
+      return null;
+    }
+
+    function wrapPcm16ToWavBuffer(pcmBytes, sampleRate = 24000, numChannels = 1) {
+      const dataLength = pcmBytes.byteLength - (pcmBytes.byteLength % 2);
+      const buffer = new ArrayBuffer(44 + dataLength);
       const view = new DataView(buffer);
 
       const writeStr = (offset, str) => {
@@ -298,7 +905,7 @@
       const byteRate = sampleRate * blockAlign;
 
       writeStr(0, "RIFF");
-      view.setUint32(4, 36 + dataSize, true);
+      view.setUint32(4, 36 + dataLength, true);
       writeStr(8, "WAVE");
       writeStr(12, "fmt ");
       view.setUint32(16, 16, true);
@@ -309,655 +916,675 @@
       view.setUint16(32, blockAlign, true);
       view.setUint16(34, bitsPerSample, true);
       writeStr(36, "data");
-      view.setUint32(40, dataSize, true);
+      view.setUint32(40, dataLength, true);
 
-      const bytes = new Uint8Array(buffer, 44);
-      for (let i = 0; i < dataSize; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-      }
-      const wavBlob = new Blob([buffer], { type: "audio/wav" });
-      return URL.createObjectURL(wavBlob);
+      new Uint8Array(buffer, 44).set(pcmBytes.subarray(0, dataLength));
+      return buffer;
     }
 
-    function pcm16Base64ToWavBlobUrl(base64Data, sampleRate = 24000, numChannels = 1) {
-      return pcm16BinaryToWavBlobUrl(window.atob(base64Data), sampleRate, numChannels);
+    function decodeAudioPayloadToBufferAndMime(base64Data, mimeType) {
+      const rawBytes = base64ToUint8Array(base64Data);
+      const lowerMime = (mimeType || "").toLowerCase();
+
+      // 1. Already WAV (by RIFF/WAVE header or audio/wav MIME)
+      if (isWavBytes(rawBytes) || lowerMime.includes("audio/wav") || lowerMime.includes("audio/x-wav")) {
+        return { buffer: rawBytes.buffer.slice(rawBytes.byteOffset, rawBytes.byteOffset + rawBytes.byteLength), mimeType: "audio/wav" };
+      }
+
+      // 2. Container audio (mp3 / ogg / webm / mp4)
+      const containerMime = detectContainerMime(rawBytes, mimeType);
+      if (containerMime) {
+        return { buffer: rawBytes.buffer.slice(rawBytes.byteOffset, rawBytes.byteOffset + rawBytes.byteLength), mimeType: containerMime };
+      }
+
+      // 3. Raw PCM16 -> wrap with WAV header (default 24000Hz)
+      let sampleRate = 24000;
+      const rateMatch = lowerMime.match(/rate=(\d+)/);
+      if (rateMatch) {
+        const parsed = parseInt(rateMatch[1], 10);
+        if (parsed >= 8000 && parsed <= 96000) sampleRate = parsed;
+      }
+      const wavBuffer = wrapPcm16ToWavBuffer(rawBytes, sampleRate, 1);
+      return { buffer: wavBuffer, mimeType: "audio/wav" };
     }
 
-    // Fetch a single short sentence from Gemini 2.5 Flash TTS at normal, natural storytelling speed
-    async function fetchGeminiTtsSentence(pageIdx, sIdx, customText = null) {
-      const voiceName = selectedGeminiVoice || "Kore";
-      const cacheKey = customText
-        ? `custom_${voiceName}_${customText}`
-        : `${pageIdx}_${sIdx}_${voiceName}`;
-
-      if (geminiPcmCache[cacheKey]) {
-        return geminiPcmCache[cacheKey];
-      }
-      if (inflightRequests[cacheKey]) {
-        return inflightRequests[cacheKey];
-      }
-
-      const requestPromise = (async () => {
-        const activeKey = (customApiKeyInput && customApiKeyInput.value.trim())
-          ? customApiKeyInput.value.trim()
-          : apiKey;
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${activeKey}`;
-        const rawText = customText || (PAGES[pageIdx]?.sentences?.[sIdx] || "");
-        const ttsPrompt = `請用自然親切的台灣國語口音，以流暢、自然正常的說故事語速朗讀（字句間不要刻意拖長）：${rawText}`;
-
-        const payload = {
-          contents: [{ parts: [{ text: ttsPrompt }] }],
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: voiceName }
-              }
-            }
-          }
-        };
-
-        let lastErr = null;
-        for (let attempt = 0; attempt < 3; attempt++) {
-          try {
-            if (attempt > 0) {
-              await new Promise(r => setTimeout(r, 600 * attempt));
-            }
-            const resp = await fetch(endpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
-            });
-
-            if (!resp.ok) {
-              throw new Error(`HTTP ${resp.status}`);
-            }
-
-            const data = await resp.json();
-            const parts = data?.candidates?.[0]?.content?.parts || [];
-            const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
-            if (!audioPart || !audioPart.inlineData.data || audioPart.inlineData.data.length < 150) {
-              throw new Error("Empty audio payload");
-            }
-
-            let sampleRate = 24000;
-            const mime = audioPart.inlineData.mimeType || "";
-            if (mime.includes("rate=")) {
-              const m = mime.match(/rate=(\d+)/);
-              if (m) sampleRate = parseInt(m[1], 10);
-            }
-
-            const wavBlobUrl = pcm16Base64ToWavBlobUrl(audioPart.inlineData.data, sampleRate, 1);
-            const resultObj = {
-              base64Data: audioPart.inlineData.data,
-              sampleRate: sampleRate,
-              wavBlobUrl: wavBlobUrl
-            };
-            geminiPcmCache[cacheKey] = resultObj;
-            updateCacheHint();
-            return resultObj;
-          } catch (err) {
-            lastErr = err;
-          }
-        }
-        throw lastErr || new Error("TTS failed");
-      })();
-
-      inflightRequests[cacheKey] = requestPromise;
-      try {
-        return await requestPromise;
-      } finally {
-        delete inflightRequests[cacheKey];
-      }
-    }
-
-    // Play a single PCM16 buffer via Web Audio API and invoke onFinishedCallback when done
-    function playPcmViaWebAudio(ttsData, mySession, onFinishedCallback) {
-      try {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!window._bedtimeAudioCtx && AC) {
-          window._bedtimeAudioCtx = new AC();
-        }
-        const ctx = window._bedtimeAudioCtx;
-        if (!ctx) return false;
-        if (ctx.state === "suspended") {
-          ctx.resume().catch(() => {});
-        }
-
-        const binaryString = window.atob(ttsData.base64Data);
-        const numSamples = Math.floor(binaryString.length / 2);
-        if (numSamples < 80) return false;
-
-        const audioBuffer = ctx.createBuffer(1, numSamples, ttsData.sampleRate || 24000);
-        const channelData = audioBuffer.getChannelData(0);
-        for (let i = 0; i < numSamples; i++) {
-          const lo = binaryString.charCodeAt(i * 2);
-          const hi = binaryString.charCodeAt(i * 2 + 1);
-          let sample = (hi << 8) | lo;
-          if (sample >= 0x8000) sample -= 0x10000;
-          let normalized = (sample / 32768.0) * 1.15;
-          if (normalized > 1.0) normalized = 1.0;
-          if (normalized < -1.0) normalized = -1.0;
-          channelData[i] = normalized;
-        }
-
-        stopActiveWebAudioSource();
-        const source = ctx.createBufferSource();
-        source.buffer = audioBuffer;
-        source.connect(ctx.destination);
-        window._activeAudioSource = source;
-
-        source.onended = () => {
-          if (window._activeAudioSource === source) {
-            window._activeAudioSource = null;
-          }
-          if (mySession === readSessionId && isReading && typeof onFinishedCallback === "function") {
-            onFinishedCallback();
-          }
-        };
-
-        source.start(0);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function stopActiveWebAudioSource() {
-      if (window._activeAudioSource) {
-        try {
-          window._activeAudioSource.onended = null;
-          window._activeAudioSource.stop();
-          window._activeAudioSource.disconnect();
-        } catch (e) {}
-        window._activeAudioSource = null;
-      }
-    }
-
-    // Sequentially preload current page sentences + first sentence of next page
-    async function preloadPageSentences(pageIdx) {
-      if (selectedEngine !== "gemini-tts") return;
-      const myToken = ++preloadQueueToken;
-      const page = PAGES[pageIdx];
-      if (!page) return;
-
-      for (let s = 0; s < page.sentences.length; s++) {
-        if (myToken !== preloadQueueToken) return;
-        try {
-          await fetchGeminiTtsSentence(pageIdx, s);
-        } catch (e) {
+    // IndexedDB Persistence (AnnStorybookAudioV3)
+    let idbPromise = null;
+    function openAudioDB() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise((resolve) => {
+        if (!("indexedDB" in window)) {
+          resolve(null);
           return;
         }
-      }
-
-      if (pageIdx + 1 < PAGES.length && myToken === preloadQueueToken) {
         try {
-          await fetchGeminiTtsSentence(pageIdx + 1, 0);
-        } catch (e) {}
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: "key" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+      return idbPromise;
+    }
+
+    async function idbGetAudio(key) {
+      const db = await openAudioDB();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readonly");
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function idbPutAudio(key, buffer, mimeType) {
+      const db = await openAudioDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          const store = tx.objectStore(IDB_STORE);
+          store.put({ key, buffer, mimeType, updatedAt: Date.now() });
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    async function idbClearAudio() {
+      const db = await openAudioDB();
+      if (!db) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).clear();
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => resolve();
+        } catch (e) {
+          resolve();
+        }
+      });
+    }
+
+    function storeInMemoryCache(cacheKey, buffer, mimeType) {
+      const existing = memoryAudioUrlCache.get(cacheKey);
+      if (existing) return existing;
+      const blob = new Blob([buffer], { type: mimeType || "audio/wav" });
+      const blobUrl = URL.createObjectURL(blob);
+      const entry = { blobUrl, blob, mimeType: mimeType || "audio/wav" };
+      memoryAudioUrlCache.set(cacheKey, entry);
+      return entry;
+    }
+
+    async function getCachedPageAudio(pageIdx, voice = selectedVoice) {
+      const cacheKey = getCacheKey(pageIdx, voice);
+      if (memoryAudioUrlCache.has(cacheKey)) {
+        return memoryAudioUrlCache.get(cacheKey);
+      }
+      const record = await idbGetAudio(cacheKey);
+      if (record && record.buffer) {
+        return storeInMemoryCache(cacheKey, record.buffer, record.mimeType || "audio/wav");
+      }
+      return null;
+    }
+
+    // Parse Retry-After header (seconds or HTTP date)
+    function parseRetryAfterMs(headerVal) {
+      if (!headerVal) return null;
+      const sec = Number(headerVal);
+      if (!Number.isNaN(sec) && sec > 0) {
+        return Math.min(Math.max(sec * 1000, 1000), 30000);
+      }
+      const dateMs = Date.parse(headerVal);
+      if (!Number.isNaN(dateMs)) {
+        const diff = dateMs - Date.now();
+        if (diff > 0) return Math.min(diff, 30000);
+      }
+      return null;
+    }
+
+    // Fetch single page TTS (1 page = 1 request) with dynamic backoff on 429/503 and hard stop on 400/401/403/404
+    async function fetchPageTtsWithBackoff(pageIdx, voice, myGen) {
+      const rawText = getPageRawText(pageIdx);
+      if (!rawText) throw new Error("Empty page text");
+
+      const activeKey = getActiveApiKey();
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${TTS_MODEL}:generateContent?key=${encodeURIComponent(activeKey)}`;
+      const ttsPrompt = `請用自然親切的台灣國語口音，以正常明快的日常說故事語速朗讀，語氣溫暖生動、不要刻意放慢或拖長音節：${rawText}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: ttsPrompt }] }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: voice }
+            }
+          }
+        }
+      };
+
+      for (let attempt = 0; attempt <= BACKOFF_MS.length; attempt++) {
+        if (myGen !== queueGeneration) {
+          throw new Error("Queue superseded");
+        }
+
+        let resp;
+        try {
+          resp = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (networkErr) {
+          if (attempt < BACKOFF_MS.length) {
+            await sleep(BACKOFF_MS[attempt]);
+            continue;
+          }
+          throw networkErr;
+        }
+
+        if (resp.ok) {
+          const data = await resp.json();
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+          if (!audioPart || !audioPart.inlineData.data || audioPart.inlineData.data.length < 100) {
+            throw new Error("Empty audio payload");
+          }
+          const { buffer, mimeType } = decodeAudioPayloadToBufferAndMime(
+            audioPart.inlineData.data,
+            audioPart.inlineData.mimeType || ""
+          );
+          const cacheKey = getCacheKey(pageIdx, voice);
+          await idbPutAudio(cacheKey, buffer, mimeType);
+          return storeInMemoryCache(cacheKey, buffer, mimeType);
+        }
+
+        const status = resp.status;
+        if (status === 400 || status === 401 || status === 403 || status === 404) {
+          fatalAuthStopped = true;
+          const fatalErr = new Error(`HTTP ${status}`);
+          fatalErr.fatal = true;
+          throw fatalErr;
+        }
+
+        if ((status === 429 || status === 503) && attempt < BACKOFF_MS.length) {
+          const retryAfterMs = parseRetryAfterMs(resp.headers.get("Retry-After"));
+          const waitMs = retryAfterMs !== null ? retryAfterMs : BACKOFF_MS[attempt];
+          await sleep(waitMs);
+          continue;
+        }
+
+        throw new Error(`HTTP ${status}`);
+      }
+
+      throw new Error("TTS retries exhausted");
+    }
+
+    function resolvePageWaiters(cacheKey, entry) {
+      const waiters = pageWaiters.get(cacheKey);
+      if (!waiters) return;
+      pageWaiters.delete(cacheKey);
+      waiters.forEach(w => w.resolve(entry));
+    }
+
+    function rejectPageWaiters(cacheKey, err) {
+      const waiters = pageWaiters.get(cacheKey);
+      if (!waiters) return;
+      pageWaiters.delete(cacheKey);
+      waiters.forEach(w => w.reject(err));
+    }
+
+    // Single-threaded sequential preload queue
+    function enqueuePagePriority(pageIdx) {
+      if (pageIdx < 0 || pageIdx >= PAGES.length) return;
+      const existingPos = priorityQueue.indexOf(pageIdx);
+      if (existingPos !== -1) {
+        priorityQueue.splice(existingPos, 1);
+      }
+      priorityQueue.unshift(pageIdx);
+      if (!isQueueRunning && !fatalAuthStopped) {
+        runSequentialPreloadQueue();
       }
     }
 
-    // Trigger non-blocking prefetch for the upcoming sentence while current sentence is playing
-    function prefetchNextStep(pageIdx, sIdx) {
-      if (selectedEngine !== "gemini-tts") return;
-      const page = PAGES[pageIdx];
-      if (!page) return;
-      if (sIdx + 1 < page.sentences.length) {
-        fetchGeminiTtsSentence(pageIdx, sIdx + 1).catch(() => {});
-      } else if (pageIdx + 1 < PAGES.length) {
-        fetchGeminiTtsSentence(pageIdx + 1, 0).catch(() => {});
+    function seedAndStartPreloadQueue(startFromPage = 0) {
+      queueGeneration++;
+      fatalAuthStopped = false;
+      priorityQueue.length = 0;
+
+      for (let i = startFromPage; i < PAGES.length; i++) {
+        priorityQueue.push(i);
+      }
+      for (let i = 0; i < startFromPage; i++) {
+        priorityQueue.push(i);
+      }
+
+      if (!isQueueRunning) {
+        runSequentialPreloadQueue();
       }
     }
 
-    function updateCacheHint() {
-      const firstSentenceKey = `${currentPageIndex}_0_${selectedGeminiVoice || "Kore"}`;
-      if (cacheDot) {
-        if (parentAudioCache[currentPageIndex]) {
-          cacheDot.textContent = "❤️ 爸媽錄音已就緒";
-        } else if (geminiPcmCache[firstSentenceKey]) {
-          cacheDot.textContent = "✨ 語音已預載";
-        } else {
-          cacheDot.textContent = "";
+    async function runSequentialPreloadQueue() {
+      if (isQueueRunning) return;
+      isQueueRunning = true;
+      const myGen = queueGeneration;
+
+      try {
+        while (priorityQueue.length > 0) {
+          if (myGen !== queueGeneration || fatalAuthStopped) break;
+
+          const pageIdx = priorityQueue.shift();
+          const page = PAGES[pageIdx];
+          if (!page) continue;
+
+          // Skip TTS preload if parent audio or offline embedded audio already exists
+          if (parentAudioCache.has(pageIdx) || page.audio) continue;
+
+          const voice = selectedVoice;
+          const cacheKey = getCacheKey(pageIdx, voice);
+
+          const cached = await getCachedPageAudio(pageIdx, voice);
+          if (cached) {
+            resolvePageWaiters(cacheKey, cached);
+            continue;
+          }
+
+          try {
+            const entry = await fetchPageTtsWithBackoff(pageIdx, voice, myGen);
+            resolvePageWaiters(cacheKey, entry);
+          } catch (err) {
+            rejectPageWaiters(cacheKey, err);
+            if (err && err.fatal) {
+              break;
+            }
+          }
+
+          if (priorityQueue.length > 0 && myGen === queueGeneration && !fatalAuthStopped) {
+            await sleep(SEQUENTIAL_GAP_MS);
+          }
+        }
+      } finally {
+        isQueueRunning = false;
+        if (priorityQueue.length > 0 && !fatalAuthStopped) {
+          runSequentialPreloadQueue();
         }
       }
     }
 
-    function scoreTaiwanVoice(v) {
-      const lang = (v.lang || "").toLowerCase().replace("_", "-");
-      const name = (v.name || "").toLowerCase();
-      const combined = lang + " " + name;
+    async function requestPageTtsEntry(pageIdx) {
+      const voice = selectedVoice;
+      const cached = await getCachedPageAudio(pageIdx, voice);
+      if (cached) return cached;
 
-      if (!/zh|cmn|chinese|taiwan|國語|臺灣|台灣|美佳|mei-jia|hsiao|yunjhe/i.test(combined)) {
-        return -100;
+      if (fatalAuthStopped) {
+        throw new Error("TTS unavailable");
       }
 
-      let score = 0;
-      if (lang === "zh-tw" || lang.includes("zh-tw") || lang.includes("hant-tw") || /taiwan|臺灣|台灣|美佳|mei-jia|hsiaochen|hsiaoyu|yunjhe|曉臻|曉雨|允哲/i.test(combined)) {
-        score += 100;
-      } else if (lang.includes("hant") || lang.includes("hk")) {
-        score += 10;
-      } else if (lang.includes("cn") || lang.includes("hans") || /mainland|普通话|中国/i.test(combined)) {
-        score -= 50;
-      }
-
-      if (/natural|neural|online|premium|enhanced|siri|優化|高音質|增強/i.test(combined)) {
-        score += 45;
-      }
-      if (/hsiaochen|hsiaoyu|mei-jia|美佳|曉臻|曉雨|google 國語（臺灣）|google 國語/i.test(combined)) {
-        score += 25;
-      }
-      if (!v.localService) {
-        score += 10;
-      }
-      return score;
-    }
-
-    function refreshVoices() {
-      if (!("speechSynthesis" in window)) return;
-      const rawVoices = window.speechSynthesis.getVoices() || [];
-      if (!rawVoices.length) return;
-      availableVoices = rawVoices;
-
-      const scored = rawVoices
-        .map(v => ({ voice: v, score: scoreTaiwanVoice(v) }))
-        .filter(item => item.score > -50)
-        .sort((a, b) => b.score - a.score);
-
-      bestTaiwanVoice = scored.length > 0 ? scored[0].voice : null;
-
-      const prevSelection = selectedVoiceURI;
-      voiceSelect.innerHTML = '<option value="auto-tw">自動最佳台灣語音 (推薦)</option>';
-      scored.forEach(({ voice, score }) => {
-        const opt = document.createElement("option");
-        opt.value = voice.voiceURI;
-        const isTW = score >= 100 ? "🇹🇼 " : "";
-        opt.textContent = `${isTW}${voice.name} (${voice.lang})`;
-        voiceSelect.appendChild(opt);
+      const cacheKey = getCacheKey(pageIdx, voice);
+      const waiterPromise = new Promise((resolve, reject) => {
+        if (!pageWaiters.has(cacheKey)) {
+          pageWaiters.set(cacheKey, []);
+        }
+        pageWaiters.get(cacheKey).push({ resolve, reject });
       });
 
-      if (prevSelection && Array.from(voiceSelect.options).some(o => o.value === prevSelection)) {
-        voiceSelect.value = prevSelection;
-      } else {
-        selectedVoiceURI = "auto-tw";
-        voiceSelect.value = "auto-tw";
-      }
+      enqueuePagePriority(pageIdx);
+      return waiterPromise;
+    }
 
-      if (bestTaiwanVoice) {
-        detectedVoiceNote.textContent = `已鎖定：${bestTaiwanVoice.name} (${bestTaiwanVoice.lang})`;
-      } else {
-        detectedVoiceNote.textContent = "將以 zh-TW 台灣國語朗讀。";
+    // Resolve offline PAGES[i].audio (data URI or raw base64)
+    function resolveEmbeddedPageAudio(pageIdx) {
+      const raw = PAGES[pageIdx]?.audio;
+      if (!raw || typeof raw !== "string") return null;
+      if (raw.startsWith("data:") || raw.startsWith("blob:") || raw.startsWith("http")) {
+        return raw;
+      }
+      const cacheKey = `embedded::${pageIdx}`;
+      if (memoryAudioUrlCache.has(cacheKey)) {
+        return memoryAudioUrlCache.get(cacheKey).blobUrl;
+      }
+      try {
+        const { buffer, mimeType } = decodeAudioPayloadToBufferAndMime(raw, "");
+        return storeInMemoryCache(cacheKey, buffer, mimeType).blobUrl;
+      } catch (e) {
+        return null;
       }
     }
 
-    if ("speechSynthesis" in window) {
-      refreshVoices();
-      window.speechSynthesis.onvoiceschanged = refreshVoices;
-    }
-
-    function getActiveVoice() {
-      if (!availableVoices.length && "speechSynthesis" in window) {
-        refreshVoices();
-      }
-      if (selectedVoiceURI !== "auto-tw") {
-        const chosen = availableVoices.find(v => v.voiceURI === selectedVoiceURI);
-        if (chosen) return chosen;
-      }
-      return bestTaiwanVoice;
-    }
-
-    function cleanTextForTTS(text) {
-      return text
-        .replace(/——+/g, "，")
-        .replace(/……+/g, "，")
-        .replace(/[「」『』【】]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    }
-
-    function renderPage() {
-      const p = PAGES[currentPageIndex];
-      pageBadge.textContent = p.badge || `${currentPageIndex + 1} / ${PAGES.length}`;
-      pageImage.src = p.img;
-      pageImage.alt = p.title || `第 ${currentPageIndex + 1} 頁插圖`;
-      pageTitle.textContent = p.title || "";
-      if (recordPageNumLabel) recordPageNumLabel.textContent = String(p.pageNum || (currentPageIndex + 1));
-
-      storySentences.innerHTML = "";
-      p.sentences.forEach((sentence, idx) => {
-        const pEl = document.createElement("p");
-        pEl.className = "sentence-item" + (idx === currentSentenceIndex ? " sentence-active" : "");
-        pEl.textContent = sentence;
-        pEl.addEventListener("click", () => {
-          unlockAudioOnUserGesture();
-          startReadingPage(idx, true);
-        });
-        storySentences.appendChild(pEl);
+    // Sentence proportional timing helpers
+    function getSentenceRatios(pageIdx) {
+      const sentences = PAGES[pageIdx]?.sentences || [];
+      const lengths = sentences.map(s => Math.max(1, String(s || "").trim().length));
+      const total = lengths.reduce((sum, n) => sum + n, 0) || 1;
+      let acc = 0;
+      return lengths.map((len) => {
+        const start = acc / total;
+        acc += len;
+        const end = acc / total;
+        return { start, end };
       });
-
-      prevPageBtn.disabled = currentPageIndex === 0;
-      nextPageBtn.disabled = currentPageIndex === PAGES.length - 1;
-
-      if (parentAudioCache[currentPageIndex]) {
-        recordStatusText.textContent = `✅ 第 ${currentPageIndex + 1} 頁已儲存爸媽專屬語音！`;
-      } else {
-        recordStatusText.textContent = "錄音或匯入後，本頁會自動優先播放您的聲音。";
-      }
-      updateCacheHint();
     }
 
     function highlightSentence(idx) {
       currentSentenceIndex = idx;
       const items = storySentences.querySelectorAll(".sentence-item");
       items.forEach((el, i) => {
-        if (idx === -2 || i === idx) {
-          el.classList.add("sentence-active");
-        } else {
-          el.classList.remove("sentence-active");
-        }
+        el.classList.toggle("is-active", i === idx);
       });
     }
 
-    function syncControlButtons() {
-      if (isReading) {
-        readingIndicator.classList.remove("hidden");
-        if (isGeneratingAudio) {
-          readingIndicatorText.textContent = "準備語音...";
-          playToggleIcon.textContent = "⏳";
-          playToggleLabel.textContent = "讀取中";
-          playToggleBtn.className = "bg-amber-300/95 text-[#1C1714] font-bold text-xs px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition backdrop-blur-md";
-        } else {
-          readingIndicatorText.textContent = "朗讀中";
-          playToggleIcon.textContent = "⏹";
-          playToggleLabel.textContent = "停止";
-          playToggleBtn.className = "bg-rose-500/95 hover:bg-rose-400 active:scale-95 text-white font-bold text-xs px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition backdrop-blur-md";
+    function syncHighlightFromAudioTime() {
+      if (!isReading || currentView !== "reader") return;
+      const duration = storyAudioPlayer.duration;
+      if (!duration || !Number.isFinite(duration) || duration <= 0) return;
+      const ratio = Math.min(Math.max(storyAudioPlayer.currentTime / duration, 0), 0.9999);
+      const ranges = getSentenceRatios(currentPageIndex);
+      for (let i = 0; i < ranges.length; i++) {
+        if (ratio >= ranges[i].start && ratio < ranges[i].end) {
+          if (currentSentenceIndex !== i) {
+            highlightSentence(i);
+          }
+          return;
         }
-      } else {
-        readingIndicator.classList.add("hidden");
-        playToggleIcon.textContent = "🔊";
-        playToggleLabel.textContent = "念故事";
-        playToggleBtn.className = "bg-amber-400/95 hover:bg-amber-300 active:scale-95 text-[#1C1714] font-bold text-xs px-3.5 py-2 rounded-full shadow-lg flex items-center gap-1.5 transition backdrop-blur-md";
-        updateCacheHint();
       }
     }
 
-    function clearTimers() {
-      if (keepAliveInterval) {
-        clearInterval(keepAliveInterval);
-        keepAliveInterval = null;
+    function syncPlayButton() {
+      if (isReading) {
+        playToggleBtn.classList.add("is-playing");
+        playToggleLabel.textContent = "停一下";
+      } else {
+        playToggleBtn.classList.remove("is-playing");
+        playToggleLabel.textContent = "念故事";
       }
-      if (nextSentenceTimeout) {
-        clearTimeout(nextSentenceTimeout);
-        nextSentenceTimeout = null;
+    }
+
+    function clearAutoTurnTimer() {
+      if (autoTurnTimer) {
+        clearTimeout(autoTurnTimer);
+        autoTurnTimer = null;
       }
     }
 
     function stopReading() {
       readSessionId++;
+      clearAutoTurnTimer();
+      const wasReading = isReading;
       isReading = false;
-      isGeneratingAudio = false;
-      clearTimers();
-      window._activeBedtimeUtterance = null;
-      stopActiveWebAudioSource();
-      try {
-        geminiAudioPlayer.pause();
-        geminiAudioPlayer.currentTime = 0;
-      } catch (e) {}
-      if ("speechSynthesis" in window) {
+      if (wasReading && storyAudioPlayer) {
         try {
-          window.speechSynthesis.cancel();
+          storyAudioPlayer.pause();
+          storyAudioPlayer.currentTime = 0;
         } catch (e) {}
       }
       highlightSentence(-1);
-      syncControlButtons();
+      syncPlayButton();
     }
 
-    function handlePageFinished(mySession) {
+    // Play audio URL with optional proportional start sentence index
+    function playAudioUrl(audioUrl, startSentenceIdx, mySession) {
       if (!isReading || mySession !== readSessionId) return;
-      if (isAutoBedtime && currentPageIndex < PAGES.length - 1) {
-        nextSentenceTimeout = setTimeout(() => {
-          if (!isReading || mySession !== readSessionId) return;
-          currentPageIndex++;
-          highlightSentence(-1);
-          renderPage();
-          syncControlButtons();
-          startReadingPage(0, true, mySession);
-        }, 650);
-      } else {
-        isReading = false;
-        isGeneratingAudio = false;
-        clearTimers();
-        highlightSentence(-1);
-        syncControlButtons();
-        if (statusHint) {
-          statusHint.textContent = currentPageIndex === PAGES.length - 1 ? "🌙 故事聽完囉，晚安！" : "左右滑動翻頁・點文字可單句朗讀";
-        }
-      }
-    }
 
-    function playAudioElementUrl(blobUrl, mySession, onEndedCallback) {
-      if (!isReading || mySession !== readSessionId) return;
-      isGeneratingAudio = false;
-      syncControlButtons();
+      const ratios = getSentenceRatios(currentPageIndex);
+      const targetRatio = (startSentenceIdx > 0 && ratios[startSentenceIdx]) ? ratios[startSentenceIdx].start : 0;
 
-      geminiAudioPlayer.onended = () => {
-        if (mySession !== readSessionId) return;
-        onEndedCallback();
-      };
-      geminiAudioPlayer.onerror = () => {
-        if (mySession !== readSessionId) return;
-        startWebSpeechFallback(Math.max(0, currentSentenceIndex), mySession);
-      };
-      geminiAudioPlayer.src = blobUrl;
-      geminiAudioPlayer.play().catch(() => {
-        if (mySession !== readSessionId) return;
-        startWebSpeechFallback(Math.max(0, currentSentenceIndex), mySession);
-      });
-    }
-
-    // Sentence-by-sentence pipelined Gemini TTS playback
-    async function playGeminiSentenceStep(sIdx, mySession) {
-      if (!isReading || mySession !== readSessionId) return;
-      const page = PAGES[currentPageIndex];
-      if (!page || sIdx >= page.sentences.length) {
-        handlePageFinished(mySession);
-        return;
-      }
-
-      try {
-        const cacheKey = `${currentPageIndex}_${sIdx}_${selectedGeminiVoice || "Kore"}`;
-        if (!geminiPcmCache[cacheKey]) {
-          isGeneratingAudio = true;
-          syncControlButtons();
-        }
-
-        const ttsData = await fetchGeminiTtsSentence(currentPageIndex, sIdx);
+      storyAudioPlayer.onended = () => {
         if (!isReading || mySession !== readSessionId) return;
+        if (isAutoAdvance && currentPageIndex < PAGES.length - 1) {
+          autoTurnTimer = setTimeout(() => {
+            if (!isReading || mySession !== readSessionId) return;
+            currentPageIndex++;
+            highlightSentence(-1);
+            renderReaderPage();
+            startReadingPage(0, true, mySession);
+          }, 550);
+        } else {
+          isReading = false;
+          highlightSentence(-1);
+          syncPlayButton();
+        }
+      };
 
-        // Immediately prefetch the next sentence in background while this sentence plays
-        prefetchNextStep(currentPageIndex, sIdx);
+      storyAudioPlayer.onerror = () => {
+        if (mySession !== readSessionId) return;
+        stopReading();
+      };
 
-        isGeneratingAudio = false;
-        highlightSentence(sIdx);
-        syncControlButtons();
+      const seekAndPlay = () => {
+        if (!isReading || mySession !== readSessionId) return;
+        if (targetRatio > 0 && Number.isFinite(storyAudioPlayer.duration) && storyAudioPlayer.duration > 0) {
+          try {
+            storyAudioPlayer.currentTime = targetRatio * storyAudioPlayer.duration;
+          } catch (e) {}
+        }
+        highlightSentence(startSentenceIdx >= 0 ? startSentenceIdx : 0);
+        const p = storyAudioPlayer.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            if (mySession === readSessionId) stopReading();
+          });
+        }
+      };
 
-        const advanceToNextSentence = () => {
-          if (!isReading || mySession !== readSessionId) return;
-          nextSentenceTimeout = setTimeout(() => {
-            playGeminiSentenceStep(sIdx + 1, mySession);
-          }, 220);
-        };
-
-        const playedWebAudio = playPcmViaWebAudio(ttsData, mySession, advanceToNextSentence);
-        if (playedWebAudio) {
+      if (storyAudioPlayer.src !== audioUrl) {
+        storyAudioPlayer.src = audioUrl;
+        if (targetRatio > 0) {
+          const onMeta = () => {
+            storyAudioPlayer.removeEventListener("loadedmetadata", onMeta);
+            seekAndPlay();
+          };
+          storyAudioPlayer.addEventListener("loadedmetadata", onMeta);
+          storyAudioPlayer.load();
           return;
         }
-
-        playAudioElementUrl(ttsData.wavBlobUrl, mySession, advanceToNextSentence);
-      } catch (err) {
-        if (!isReading || mySession !== readSessionId) return;
-        isGeneratingAudio = false;
-        syncControlButtons();
-        startWebSpeechFallback(sIdx, mySession);
       }
+
+      seekAndPlay();
     }
 
-    async function startReadingPage(startIdx = 0, autoContinuePages = true, existingSession = null) {
+    // Start reading current page (Priority: Parent Recording > PAGES[i].audio > Gemini TTS)
+    async function startReadingPage(startSentenceIdx = 0, autoContinue = true, existingSession = null) {
+      const wasReading = isReading;
       const mySession = existingSession !== null ? existingSession : ++readSessionId;
-      clearTimers();
-      stopActiveWebAudioSource();
-      try {
-        geminiAudioPlayer.pause();
-      } catch (e) {}
-      if ("speechSynthesis" in window) {
+      clearAutoTurnTimer();
+
+      // Gesture unlock protection: only pause if already reading, never interrupt fresh unlock play()
+      if (wasReading && storyAudioPlayer) {
         try {
-          window.speechSynthesis.cancel();
+          storyAudioPlayer.pause();
         } catch (e) {}
       }
 
       isReading = true;
-      isAutoBedtime = autoContinuePages;
-      syncControlButtons();
+      isAutoAdvance = autoContinue;
+      highlightSentence(startSentenceIdx >= 0 ? startSentenceIdx : 0);
+      syncPlayButton();
 
-      // Priority 1: Parent recorded audio for this page
-      if (parentAudioCache[currentPageIndex] && startIdx === 0) {
-        highlightSentence(-2);
-        playAudioElementUrl(parentAudioCache[currentPageIndex], mySession, () => handlePageFinished(mySession));
+      // Priority 1: Parent recording / imported audio
+      if (parentAudioCache.has(currentPageIndex)) {
+        playAudioUrl(parentAudioCache.get(currentPageIndex), startSentenceIdx, mySession);
         return;
       }
 
-      // Priority 2: Sentence-level pipelined Gemini TTS
-      if (selectedEngine === "gemini-tts") {
-        await playGeminiSentenceStep(startIdx, mySession);
+      // Priority 2: Pre-synthesized offline audio in PAGES[i].audio
+      const embeddedUrl = resolveEmbeddedPageAudio(currentPageIndex);
+      if (embeddedUrl) {
+        playAudioUrl(embeddedUrl, startSentenceIdx, mySession);
         return;
       }
 
-      // Priority 3: Offline Browser Web Speech API
-      startWebSpeechFallback(startIdx, mySession);
-    }
-
-    function startWebSpeechFallback(startIdx, mySession) {
-      if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-        stopReading();
-        return;
-      }
-
-      keepAliveInterval = setInterval(() => {
-        if (!isReading || mySession !== readSessionId) {
-          clearInterval(keepAliveInterval);
-          return;
-        }
-        if (window.speechSynthesis.speaking && window.speechSynthesis.paused) {
-          try {
-            window.speechSynthesis.resume();
-          } catch (e) {}
-        }
-      }, 4000);
-
-      speakSentenceStep(startIdx, mySession);
-    }
-
-    function speakSentenceStep(sIdx, mySession) {
-      if (!isReading || mySession !== readSessionId) return;
-      const page = PAGES[currentPageIndex];
-
-      if (!page || sIdx >= page.sentences.length) {
-        handlePageFinished(mySession);
-        return;
-      }
-
-      highlightSentence(sIdx);
-      const rawText = page.sentences[sIdx];
-      const cleanText = cleanTextForTTS(rawText);
-
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      window._activeBedtimeUtterance = utter;
-
-      const chosenVoice = getActiveVoice();
-      if (chosenVoice) {
-        utter.voice = chosenVoice;
-        utter.lang = chosenVoice.lang || "zh-TW";
-      } else {
-        utter.lang = "zh-TW";
-      }
-
-      utter.rate = 1.0;
-      utter.pitch = 1.0;
-      utter.volume = 1.0;
-
-      let startedSpeaking = false;
-      const watchdog = setTimeout(() => {
-        if (!startedSpeaking && mySession === readSessionId && isReading) {
-          stopReading();
-        }
-      }, 4000);
-
-      utter.onstart = () => {
-        startedSpeaking = true;
-        clearTimeout(watchdog);
-        if (mySession !== readSessionId) return;
-        isGeneratingAudio = false;
-        syncControlButtons();
-      };
-
-      utter.onend = () => {
-        clearTimeout(watchdog);
-        if (!isReading || mySession !== readSessionId) return;
-        nextSentenceTimeout = setTimeout(() => {
-          speakSentenceStep(sIdx + 1, mySession);
-        }, 280);
-      };
-
-      utter.onerror = (ev) => {
-        clearTimeout(watchdog);
-        if (!isReading || mySession !== readSessionId) return;
-        if (ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
-        if (!startedSpeaking) {
-          stopReading();
-          return;
-        }
-        nextSentenceTimeout = setTimeout(() => {
-          speakSentenceStep(sIdx + 1, mySession);
-        }, 280);
-      };
-
+      // Priority 3: Gemini TTS (from cache or prioritized queue)
       try {
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        clearTimeout(watchdog);
-        stopReading();
+        const entry = await requestPageTtsEntry(currentPageIndex);
+        if (!isReading || mySession !== readSessionId) return;
+        playAudioUrl(entry.blobUrl, startSentenceIdx, mySession);
+      } catch (err) {
+        if (mySession === readSessionId) {
+          stopReading();
+        }
       }
     }
 
-    // Navigation helper: preserves quiet parent-reading mode unless AI narration was already active
-    function goToPage(newIndex) {
-      if (newIndex < 0 || newIndex >= PAGES.length || newIndex === currentPageIndex) return;
+    // View Rendering
+    function renderCover() {
+      if (PAGES.length > 0 && PAGES[0].img) {
+        coverImage.src = PAGES[0].img;
+      }
+    }
+
+    function renderPageDots() {
+      pageDots.innerHTML = "";
+      PAGES.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "page-dot" + (idx === currentPageIndex ? " is-current" : "");
+        dot.setAttribute("aria-label", `第 ${idx + 1} 頁`);
+        dot.addEventListener("click", () => {
+          unlockAudioOnUserGesture();
+          goToPage(idx);
+        });
+        pageDots.appendChild(dot);
+      });
+    }
+
+    function renderReaderPage() {
+      const page = PAGES[currentPageIndex];
+      if (!page) return;
+
+      pageCounter.textContent = page.badge || `${currentPageIndex + 1} / ${PAGES.length}`;
+      pageImage.src = page.img;
+      pageImage.alt = page.title || `第 ${currentPageIndex + 1} 頁插圖`;
+      pageTitle.textContent = page.title || "";
+
+      storySentences.innerHTML = "";
+      (page.sentences || []).forEach((sentence, idx) => {
+        const p = document.createElement("p");
+        p.className = "sentence-item" + (idx === currentSentenceIndex ? " is-active" : "");
+        p.textContent = sentence;
+        p.addEventListener("click", () => {
+          unlockAudioOnUserGesture();
+          startReadingPage(idx, true);
+        });
+        storySentences.appendChild(p);
+      });
+
+      prevPageBtn.disabled = currentPageIndex === 0;
+      nextPageBtn.disabled = currentPageIndex === PAGES.length - 1;
+
+      renderPageDots();
+      syncParentRecordUI();
+    }
+
+    function syncParentRecordUI() {
+      const pageNum = PAGES[currentPageIndex]?.pageNum || (currentPageIndex + 1);
+      recordPageLabel.textContent = String(pageNum);
+      const hasRec = parentAudioCache.has(currentPageIndex);
+      clearParentAudioBtn.classList.toggle("hidden", !hasRec);
+      if (!isRecordingNow) {
+        recordStatusText.textContent = hasRec
+          ? `第 ${pageNum} 頁已使用爸媽錄音，朗讀時會優先播放。`
+          : "錄音或匯入後，本頁會優先播放爸媽的聲音。";
+      }
+    }
+
+    function showCover() {
+      stopReading();
+      currentView = "cover";
+      readerView.classList.add("hidden");
+      coverView.classList.remove("hidden");
+    }
+
+    function showReader(pageIdx = 0, autoStartReading = false) {
+      currentView = "reader";
+      currentPageIndex = Math.max(0, Math.min(pageIdx, PAGES.length - 1));
+      highlightSentence(-1);
+      coverView.classList.add("hidden");
+      readerView.classList.remove("hidden");
+      renderReaderPage();
+
+      if (autoStartReading) {
+        startReadingPage(0, true);
+      } else {
+        enqueuePagePriority(currentPageIndex);
+      }
+    }
+
+    function goToPage(newIdx) {
+      if (newIdx < 0 || newIdx >= PAGES.length || newIdx === currentPageIndex) return;
       const wasReading = isReading;
       stopReading();
-      currentPageIndex = newIndex;
-      renderPage();
+      currentPageIndex = newIdx;
+      renderReaderPage();
       if (wasReading) {
         startReadingPage(0, true);
       } else {
-        preloadPageSentences(currentPageIndex);
+        enqueuePagePriority(currentPageIndex);
+      }
+    }
+
+    // Settings Modal
+    function openSettingsModal() {
+      lastModalApiKey = customApiKeyInput ? customApiKeyInput.value.trim() : "";
+      syncParentRecordUI();
+      settingsModal.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      settingsModal.classList.add("hidden");
+      const currentKey = customApiKeyInput ? customApiKeyInput.value.trim() : "";
+      writePref("ann_storybook_apikey", currentKey);
+      if (currentKey !== lastModalApiKey) {
+        seedAndStartPreloadQueue(currentPageIndex);
       }
     }
 
     // Event Listeners
-    playToggleBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
+    storyAudioPlayer.addEventListener("timeupdate", syncHighlightFromAudioTime);
+
+    startStoryBtn.addEventListener("click", () => {
       unlockAudioOnUserGesture();
-      if (isReading) {
-        stopReading();
-      } else {
-        startReadingPage(0, true);
-      }
+      showReader(0, true);
     });
 
-    voiceInfoBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
+    selfReadBtn.addEventListener("click", () => {
       unlockAudioOnUserGesture();
-      refreshVoices();
-      voiceModal.classList.remove("hidden");
+      showReader(0, false);
+    });
+
+    backToCoverBtn.addEventListener("click", () => {
+      showCover();
+    });
+
+    coverSettingsBtn.addEventListener("click", () => {
+      unlockAudioOnUserGesture();
+      openSettingsModal();
+    });
+
+    readerSettingsBtn.addEventListener("click", () => {
+      unlockAudioOnUserGesture();
+      openSettingsModal();
+    });
+
+    closeSettingsBtn.addEventListener("click", closeSettingsModal);
+    doneSettingsBtn.addEventListener("click", closeSettingsModal);
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) closeSettingsModal();
     });
 
     prevPageBtn.addEventListener("click", (e) => {
@@ -972,16 +1599,26 @@
       goToPage(currentPageIndex + 1);
     });
 
-    // Touch Swipe Left / Right Support for effortless one-handed page turning
+    playToggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      unlockAudioOnUserGesture();
+      if (isReading) {
+        stopReading();
+      } else {
+        startReadingPage(0, true);
+      }
+    });
+
+    // Touch swipe for one-handed page turning
     let touchStartX = 0;
     let touchStartY = 0;
-    storybookMain.addEventListener("touchstart", (e) => {
+    readerView.addEventListener("touchstart", (e) => {
       if (!e.touches || e.touches.length !== 1) return;
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }, { passive: true });
 
-    storybookMain.addEventListener("touchend", (e) => {
+    readerView.addEventListener("touchend", (e) => {
       if (!e.changedTouches || e.changedTouches.length !== 1) return;
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
@@ -995,80 +1632,31 @@
       }
     }, { passive: true });
 
-    closeVoiceModalBtn.addEventListener("click", () => {
-      voiceModal.classList.add("hidden");
-    });
-
-    confirmVoiceModalBtn.addEventListener("click", () => {
-      voiceModal.classList.add("hidden");
-    });
-
-    engineSelect.addEventListener("change", (e) => {
-      selectedEngine = e.target.value;
-      updateCacheHint();
-    });
-
-    geminiVoiceSelect.addEventListener("change", (e) => {
-      selectedGeminiVoice = e.target.value;
-      preloadPageSentences(currentPageIndex);
-    });
-
+    // Voice selection change
     voiceSelect.addEventListener("change", (e) => {
-      selectedVoiceURI = e.target.value;
-      const v = getActiveVoice();
-      if (v) {
-        detectedVoiceNote.textContent = `已選擇：${v.name} (${v.lang})`;
-      }
+      selectedVoice = e.target.value || "Leda";
+      writePref("ann_storybook_voice", selectedVoice);
+      if (isReading) stopReading();
+      seedAndStartPreloadQueue(currentPageIndex);
     });
 
-    // Combine all sentences on current page into a single downloadable WAV file
-    downloadWavBtn.addEventListener("click", async () => {
-      unlockAudioOnUserGesture();
-      const origText = downloadWavBtn.textContent;
-      try {
-        downloadWavBtn.textContent = "⏳ 合成中...";
-        downloadWavBtn.disabled = true;
-        const page = PAGES[currentPageIndex];
-        let combinedBinary = "";
-        let sampleRate = 24000;
-        for (let s = 0; s < page.sentences.length; s++) {
-          const ttsData = await fetchGeminiTtsSentence(currentPageIndex, s);
-          sampleRate = ttsData.sampleRate || 24000;
-          let bin = window.atob(ttsData.base64Data);
-          if (bin.length % 2 !== 0) bin = bin.slice(0, -1);
-          combinedBinary += bin;
-        }
-        const wavUrl = pcm16BinaryToWavBlobUrl(combinedBinary, sampleRate, 1);
-        const a = document.createElement("a");
-        a.href = wavUrl;
-        a.download = `有聲繪本_第${currentPageIndex + 1}頁_台灣語音.wav`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        downloadWavBtn.textContent = "✅ 已下載";
-      } catch (err) {
-        downloadWavBtn.textContent = "⚠️ 需填入 Key";
-      } finally {
-        downloadWavBtn.disabled = false;
-        setTimeout(() => {
-          downloadWavBtn.textContent = origText;
-        }, 2500);
-      }
-    });
-
+    // Parent Recording
     recordBtn.addEventListener("click", async () => {
       unlockAudioOnUserGesture();
       if (isRecordingNow && mediaRecorder) {
         mediaRecorder.stop();
         isRecordingNow = false;
-        recordBtn.textContent = "⏺️ 開始錄音";
-        recordBtn.className = "flex-1 bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold py-2 px-3 rounded-xl transition";
+        recordBtn.textContent = "開始錄音";
+        recordBtn.classList.remove("recording");
+        recordBtn.classList.add("accent");
         return;
       }
+
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        recordStatusText.textContent = "⚠️ 瀏覽器未開啟麥克風權限，請使用右側「匯入音檔」。";
+        recordStatusText.textContent = "目前瀏覽器不支援錄音，請改用「匯入音檔」。";
         return;
       }
+
       try {
         stopReading();
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1079,66 +1667,105 @@
         };
         mediaRecorder.onstop = () => {
           stream.getTracks().forEach(t => t.stop());
-          const blob = new Blob(recordedChunks, { type: "audio/webm" });
-          parentAudioCache[currentPageIndex] = URL.createObjectURL(blob);
-          selectedEngine = "parent-record";
-          engineSelect.value = "parent-record";
-          recordStatusText.textContent = `✅ 第 ${currentPageIndex + 1} 頁錄音完成！`;
-          updateCacheHint();
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const oldUrl = parentAudioCache.get(currentPageIndex);
+          if (oldUrl) URL.revokeObjectURL(oldUrl);
+          parentAudioCache.set(currentPageIndex, URL.createObjectURL(blob));
+          syncParentRecordUI();
         };
         mediaRecorder.start();
         isRecordingNow = true;
-        recordBtn.textContent = "⏹️ 停止並儲存";
-        recordBtn.className = "flex-1 bg-amber-400 text-[#1C1714] text-xs font-bold py-2 px-3 rounded-xl animate-pulse";
-        recordStatusText.textContent = "🎙️ 正在錄音中... 請自然念出本頁故事。";
+        recordBtn.textContent = "停止錄音";
+        recordBtn.classList.remove("accent");
+        recordBtn.classList.add("recording");
+        recordStatusText.textContent = "正在錄音中，完成後再按一次即可儲存。";
       } catch (err) {
-        recordStatusText.textContent = "⚠️ 無法啟動麥克風，請確認權限或使用「匯入音檔」。";
+        recordStatusText.textContent = "無法開啟麥克風，請確認權限或改用「匯入音檔」。";
       }
     });
 
     uploadAudioInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      parentAudioCache[currentPageIndex] = URL.createObjectURL(file);
-      selectedEngine = "parent-record";
-      engineSelect.value = "parent-record";
-      recordStatusText.textContent = `✅ 已匯入「${file.name}」作為第 ${currentPageIndex + 1} 頁語音！`;
-      updateCacheHint();
+      const oldUrl = parentAudioCache.get(currentPageIndex);
+      if (oldUrl) URL.revokeObjectURL(oldUrl);
+      parentAudioCache.set(currentPageIndex, URL.createObjectURL(file));
+      uploadAudioInput.value = "";
+      syncParentRecordUI();
     });
 
-    testVoiceBtn.addEventListener("click", async () => {
+    clearParentAudioBtn.addEventListener("click", () => {
+      const oldUrl = parentAudioCache.get(currentPageIndex);
+      if (oldUrl) {
+        URL.revokeObjectURL(oldUrl);
+        parentAudioCache.delete(currentPageIndex);
+      }
+      syncParentRecordUI();
+    });
+
+    // Download current page WAV
+    downloadWavBtn.addEventListener("click", async () => {
       unlockAudioOnUserGesture();
-      stopReading();
-      const sampleLine = "嗨小朋友，今天我們要一起看一本好玩的故事書喔！";
-      if (selectedEngine === "gemini-tts") {
-        try {
-          const ttsData = await fetchGeminiTtsSentence(0, 0, sampleLine);
-          isReading = true;
-          const mySession = ++readSessionId;
-          const onTestEnd = () => { isReading = false; syncControlButtons(); };
-          if (!playPcmViaWebAudio(ttsData, mySession, onTestEnd)) {
-            playAudioElementUrl(ttsData.wavBlobUrl, mySession, onTestEnd);
+      const origLabel = downloadWavBtn.textContent;
+      downloadWavBtn.disabled = true;
+      downloadWavBtn.textContent = "準備中…";
+      try {
+        let downloadUrl = null;
+        if (parentAudioCache.has(currentPageIndex)) {
+          downloadUrl = parentAudioCache.get(currentPageIndex);
+        } else {
+          const embeddedUrl = resolveEmbeddedPageAudio(currentPageIndex);
+          if (embeddedUrl) {
+            downloadUrl = embeddedUrl;
+          } else {
+            const entry = await requestPageTtsEntry(currentPageIndex);
+            downloadUrl = entry.blobUrl;
           }
-          return;
-        } catch (e) {}
+        }
+        const a = document.createElement("a");
+        a.href = downloadUrl;
+        a.download = `繪本_第${currentPageIndex + 1}頁.wav`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        downloadWavBtn.textContent = "已下載";
+      } catch (err) {
+        downloadWavBtn.textContent = "尚無音檔";
+      } finally {
+        downloadWavBtn.disabled = false;
+        setTimeout(() => {
+          downloadWavBtn.textContent = origLabel;
+        }, 1800);
       }
-      if (!("speechSynthesis" in window)) return;
-      const utter = new SpeechSynthesisUtterance(sampleLine);
-      window._activeBedtimeUtterance = utter;
-      const v = getActiveVoice();
-      if (v) {
-        utter.voice = v;
-        utter.lang = v.lang || "zh-TW";
-      } else {
-        utter.lang = "zh-TW";
-      }
-      utter.rate = 1.0;
-      window.speechSynthesis.speak(utter);
     });
 
-    // Init & immediately preload Page 1 Sentence 1 so first play takes <2s (or 0s!)
-    renderPage();
-    preloadPageSentences(0);
+    // Clear IndexedDB + Memory Cache
+    clearCacheBtn.addEventListener("click", async () => {
+      const origLabel = clearCacheBtn.textContent;
+      clearCacheBtn.disabled = true;
+      stopReading();
+      memoryAudioUrlCache.forEach((entry, key) => {
+        if (!key.startsWith("embedded::") && entry.blobUrl) {
+          URL.revokeObjectURL(entry.blobUrl);
+        }
+      });
+      Array.from(memoryAudioUrlCache.keys()).forEach((key) => {
+        if (!key.startsWith("embedded::")) {
+          memoryAudioUrlCache.delete(key);
+        }
+      });
+      await idbClearAudio();
+      clearCacheBtn.textContent = "已清除";
+      seedAndStartPreloadQueue(currentPageIndex);
+      setTimeout(() => {
+        clearCacheBtn.textContent = origLabel;
+        clearCacheBtn.disabled = false;
+      }, 1500);
+    });
+
+    // Initialize Cover & Start Single-Threaded Sequential Preload Queue
+    renderCover();
+    seedAndStartPreloadQueue(0);
   </script>
 </body>
 </html>
