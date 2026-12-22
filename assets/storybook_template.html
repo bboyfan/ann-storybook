@@ -722,7 +722,7 @@
     const BACKOFF_MS = [3000, 6000, 12000];
     const IDB_NAME = "AnnStorybookAudioV3";
     const IDB_STORE = "audioCache";
-    const SILENT_WAV_DATA_URI = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+    const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
     const PAGES = __PAGES_JSON_PLACEHOLDER__;
 
@@ -838,12 +838,12 @@
     function unlockAudioOnUserGesture() {
       if (audioUnlocked || !storyAudioPlayer) return;
       try {
-        storyAudioPlayer.src = SILENT_WAV_DATA_URI;
+        storyAudioPlayer.src = SILENT_WAV;
         const p = storyAudioPlayer.play();
         if (p && typeof p.then === "function") {
           p.then(() => {
             audioUnlocked = true;
-            if (!isReading) {
+            if (!isReading && storyAudioPlayer.getAttribute("src") === SILENT_WAV) {
               storyAudioPlayer.pause();
               storyAudioPlayer.currentTime = 0;
             }
@@ -1550,6 +1550,7 @@
       const currentKey = customApiKeyInput ? customApiKeyInput.value.trim() : "";
       writePref("ann_storybook_apikey", currentKey);
       if (currentKey !== lastModalApiKey) {
+        lastModalApiKey = currentKey;
         seedAndStartPreloadQueue(currentPageIndex);
       }
     }
